@@ -12,9 +12,13 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
       - run: python -m pip install -r requirements-dev.txt
       - run: ruff check recordmatch research tests scripts
       - run: python -m unittest -v
+      - run: python -m scripts.browser_model && git diff --exit-code web/weights.js
       - run: python -m scripts.fixtures && git diff --exit-code web/samples.js
       - run: python -m playwright install chromium --only-shell
       - run: python -m scripts.browser_test

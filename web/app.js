@@ -22,14 +22,6 @@ const fields = [
   "Suburb",
   "Postcode",
 ];
-const columns = [
-  "given_name",
-  "surname",
-  "street_number",
-  "address_1",
-  "suburb",
-  "postcode",
-];
 const labels = {
   pending: "To review",
   separate: "Kept separate",
@@ -37,6 +29,7 @@ const labels = {
   merge: "Merged",
 };
 const key = () => crypto.randomUUID();
+let differencesOnly = false;
 let run,
   state,
   active,
@@ -55,11 +48,13 @@ const pct = (s) =>
       : (s * 100).toFixed(1) + "%";
 const raw = (i) => run.data.rows[i - 1];
 const display = (row) =>
-  run.data.column_ids
-    .slice(0, 2)
-    .map((i) => row[i])
-    .join(" ")
-    .trim() || "Unnamed";
+  run.data.column_ids.length === 0
+    ? row.find((v) => v.trim())?.slice(0, 80) || "Empty"
+    : run.data.column_ids
+        .slice(0, 2)
+        .map((i) => row[i])
+        .join(" ")
+        .trim() || "Unnamed";
 const same = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
 const id = (p) => p[0] + "-" + p[1];
 const api = async (path, options = {}) => {
@@ -81,10 +76,18 @@ function notice(message) {
     timer = setTimeout(() => ($("message").textContent = ""), 4800);
   }
 }
+$("modal").addEventListener("close", () => {
+  if (!$("modal").open) {
+    stopImport();
+    $("modal").replaceChildren();
+  }
+});
 function modal(title, inner) {
+  $("modal").classList.remove("wide-dialog");
   $("modal").innerHTML =
     `<div class="row"><h2 id="modal-title">${esc(title)}</h2>${btn("close", icon("X"), "square", "Close")}</div>${inner}<p id="problem" role="alert"></p>`;
   if (!$("modal").open) $("modal").showModal();
+  $("modal").scrollTop = 0;
 }
 function replay() {
   const target = {},
@@ -134,6 +137,7 @@ function replay() {
   return { target, values, groups, status, history };
 }
 function init(data) {
+  differencesOnly = false;
   run = data;
   search = "";
   searching = false;
@@ -154,9 +158,11 @@ function render() {
   $("nav").innerHTML =
     `<div class="brand"><img src="mark.svg" alt="">RecordMatch</div><div class="divider"></div>
    ${btn("files", icon("FileSpreadsheet") + "<span>" + esc(run.name) + "</span>" + icon("ChevronDown"), "filename", "Select file")}
-   <div class="pill hide-sm">${run.id ? "Local file" : "Sample data"}</div><div class="spacer"></div>
+   <div class="pill hide-sm">${run.id ? "Local file" : run.browser ? "In this tab" : "Sample data"}</div><div class="spacer"></div>
+   ${btn("metrics", icon("SlidersHorizontal") + "<span>Benchmarks</span>", "ghost", "Model benchmarks")}
    ${btn("help", icon("CircleHelp") + "<span>How it works</span>", "ghost", "How it works")}
-   ${LOCAL ? btn("import", icon("Upload") + "<span>Import CSV</span>", "ghost", "Import CSV") : btn("reset", icon("RotateCcw") + "<span>Reset demo</span>", "ghost", "Reset demo")}`;
+   ${run.browser ? btn("history", icon("History") + "<span>History</span>", "ghost", "Review history") : run.id ? "" : btn("reset", icon("RotateCcw"), "ghost", "Reset demo")}
+   ${btn("import", icon("FileUp") + "<span>Import CSV</span>", "import", "Import CSV")}`;
   $("intro").innerHTML =
     `<div><h1>Review matches</h1><p>${run.data.rows.length.toLocaleString()} records <span aria-hidden="true"> &nbsp;·&nbsp; </span> ${pairs.length.toLocaleString()} suggested pairs</p></div>
   <div class="tools">${btn("undo", icon("Undo2") + "<span>Undo</span>", "ghost", "Undo last action", !state.history.length)}
@@ -174,7 +180,7 @@ function render() {
   ${btn("search", icon("Search"), "", "Search pairs")}</div>
   ${searching ? '<input type="search" id="search" aria-label="Filter records" placeholder="Search names or fields" value="' + esc(search) + '">' : ""}`;
   $("foot").innerHTML =
-    `<div>${icon("ShieldCheck")} &nbsp;${run.id ? "Local review · Files expire after 24 hours" : "Sample replay · Invented contacts only"}</div>${btn("help", "Model details " + icon("ArrowUpRight"), "ghost")}`;
+    `<div>${icon("ShieldCheck")} &nbsp;${run.id ? "Local review · Files expire after 24 hours" : run.browser ? "On device · Clear this tab to remove the data" : "Sample replay · Invented contacts only"}</div>${'<a target="_blank" rel="noreferrer" href="https://github.com/akash-decoder/recordmatch">Source code ' + icon("ArrowUpRight") + "</a>"}`;
   renderQueue();
 }
 function renderQueue() {
@@ -196,7 +202,7 @@ function renderQueue() {
   const idx = shown.indexOf(current),
     start = Math.max(0, Math.floor(idx / 80) * 80);
   $("list").innerHTML =
-    (start ? btn("prev", "Previous page", "wide") : "") +
+    (start ? btn("prevpage", "Previous page", "wide") : "") +
       shown
         .slice(start, start + 80)
         .map(([a, b, s, exact], i) => {
@@ -242,10 +248,15 @@ function person(n, row, side) {
 }
 function panel() {
   if (!current) {
+    if (!run.result.pairs.length) {
+      $("panel").innerHTML =
+        `<div class="empty">${icon("FileSpreadsheet")}<h2>No matches flagged</h2><p>Checked ${run.data.rows.length.toLocaleString()} rows. You can export the unchanged records or try another file.</p>${btn("import", "Import CSV")} ${btn("export", "Export results", "primary")}</div>`;
+      return;
+    }
     $("panel").innerHTML =
       `<div class="empty">${icon("CircleCheck")}<h2>${search ? "No results" : tab === "pending" ? "Queue cleared" : "No pairs here"}</h2>
     <p>${search ? "Try another name or clear the filter." : "Only confirmed merges change the exported file."}</p>
-    ${search ? btn("search", "Clear search") : btn("tab:pending", "Open queue")} ${btn("export", "Export results", "primary")}</div>`;
+    ${search ? btn("search", "Clear search") : run.result.pairs.some((p) => state.status(p) === "defer") ? btn("tab:defer", "Review later pairs") : run.result.pairs.some((p) => state.status(p) === "pending") ? btn("tab:pending", "Open queue") : btn("tab:done", "See decisions")} ${btn("export", "Export results", "primary")}</div>`;
     return;
   }
   const [a, b, s, exact] = current,
@@ -266,7 +277,7 @@ function panel() {
     !done && (state.groups[x].length > 1 || state.groups[y].length > 1);
   const keyIds = fieldIds.slice(0, 2);
   const warning = group
-    ? "This pair involves a previous merge. Check all source rows in the preview. The score refers to the original pair."
+    ? "This pair includes a previous merge. Check all rows in the preview. The score refers to the original pair."
     : exact
       ? "All original fields match. Check the rows before merging."
       : keyIds.some((k) => !l[k] || !r[k])
@@ -279,12 +290,13 @@ function panel() {
             : "Check highlighted differences before merging. A high score can still be wrong.";
   $("panel").innerHTML =
     `<div class="topbar"><div class="cluster"><h2>Compare records</h2><span class="state">${labels[state.status(current)]}</span></div>
-  <div class="cluster"><small>${i + 1} / ${shown.length}</small>${btn("prev", icon("ChevronLeft"), "square", "Previous pair", !i)}${btn("next", icon("ChevronRight"), "square", "Next pair", i === shown.length - 1)}</div></div>
+  <div class="cluster">${diffs.length ? btn("diff", differencesOnly ? "All fields" : diffs.length + " different", "diff-btn", "Toggle different fields") : ""}<small>${i + 1} / ${shown.length}</small>${btn("prev", icon("ChevronLeft"), "square", "Previous pair", !i)}${btn("next", icon("ChevronRight"), "square", "Next pair", i === shown.length - 1)}</div></div>
   <div class="sheet"><div class="compare head">
-  ${btn("help", "<strong>" + pct(s) + "</strong><small>ML score " + icon("Info") + "</small>", "score", "About this model score")}
+  ${btn("explain", "<strong>" + (s === null ? "Exact" : pct(s)) + "</strong><small>" + (s === null ? "Full row" : "ML score") + " " + icon("Info") + "</small>", "score", "Explain this score")}
   ${person(x, l, "")}<span class="mid na">${icon("ArrowLeftRight")}</span>${person(y, r, "peach")}</div>
   ${fieldIds
     .map((k, j) => {
+      if (differencesOnly && diffs.length && !diffs.includes(k)) return "";
       const diff = diffs.includes(k),
         blank = !l[k] && !r[k];
       const cell = (v) =>
@@ -293,7 +305,7 @@ function panel() {
         '">' +
         (v ? esc(v) : "Empty") +
         "</span></div>";
-      return `<div class="compare"><div class="flabel">${esc(fields[j] || run.data.headers[k])}</div>${cell(l[k])}
+      return `<div class="compare"><div class="flabel">${esc((run.data.column_ids.length && fields[j]) || run.data.headers[k])}</div>${cell(l[k])}
     <span class="mid ${diff ? "diff" : blank ? "na" : "good"}" aria-label="${diff ? "Different" : blank ? "Missing" : "Same"}">${icon(diff ? "ArrowLeftRight" : blank ? "Ellipsis" : "Check")}</span>${cell(r[k])}</div>`;
     })
     .join("")}
@@ -351,6 +363,7 @@ async function decide(action) {
       });
     }
   }
+  if (run.browser) e.timestamp = new Date().toISOString();
   if (run.id)
     await api("runs/" + run.id + "/decisions", {
       method: "POST",
@@ -360,7 +373,7 @@ async function decide(action) {
   run.events.push(e);
   run.revision++;
   state = replay();
-  if (!run.id)
+  if (!run.id && !run.browser)
     sessionStorage.setItem("rm-" + run.name, JSON.stringify(run.events));
   if (action === "undo") {
     const prior = run.events
@@ -400,7 +413,8 @@ async function files() {
     "Choose a dataset",
     `<p>Try a sample with precomputed scores. The people and addresses are invented.</p>
   ${SAMPLES.map((s, i) => btn("sample:" + i, icon("FileSpreadsheet") + s.name + " · " + s.data.rows.length + " rows", "wide")).join("")}
-  ${LOCAL ? btn("import", icon("Upload") + "Import CSV", "primary wide") : ""}
+  ${btn("import", icon("FileUp") + "Import CSV", "primary wide")}
+  ${run.browser ? btn("history", "Review history", "wide") + btn("clear", "Clear current file", "wide") : ""}
   ${recent.length ? "<p>Local files · Deleted automatically after 24 hours while the app runs.</p>" : ""}
   ${recent.map((r) => '<div class="recent">' + btn("open:" + r.id, esc(r.name) + " · " + esc(r.status), "wide") + btn("delete:" + r.id, icon("Trash2"), "square", "Delete local import") + "</div>").join("")}`,
   );
@@ -420,85 +434,6 @@ async function openJob(job) {
     await new Promise((resolve) => setTimeout(resolve, 400));
   }
 }
-function headersOf(text) {
-  let quoted = false,
-    buf = "",
-    headers = [];
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i];
-    if (c === '"') {
-      if (quoted && text[i + 1] === '"') {
-        buf += '"';
-        i++;
-      } else quoted = !quoted;
-    } else if (!quoted && c === ",") {
-      headers.push(buf);
-      buf = "";
-    } else if (!quoted && (c === "\n" || c === "\r")) break;
-    else buf += c;
-    if (headers.length > 64 || buf.length > 100)
-      throw Error("Use up to 64 headers of at most 100 characters.");
-  }
-  return [...headers, buf];
-}
-let file;
-function upload() {
-  if (!LOCAL) return;
-  file = null;
-  modal(
-    "Import CSV",
-    `<p>Choose a UTF-8 CSV with up to 5,000 rows and 5 MB. Data stays on this computer. Local imports expire after 24 hours.</p>
-    <input type="file" id="file" accept=".csv,text/csv" aria-label="Choose CSV"><div id="mapping"></div>`,
-  );
-  $("file").onchange = async () => {
-    try {
-      $("mapping").innerHTML = "";
-      $("problem").textContent = "";
-      file = $("file").files[0];
-      if (!file) return;
-      if (file.size > 5000000) throw Error("The file exceeds 5 MB.");
-      const headers = headersOf(
-        new TextDecoder("utf-8", { fatal: true }).decode(
-          await file.arrayBuffer(),
-        ),
-      );
-      if (headers.length < 6)
-        throw Error("Choose a CSV with six matching columns.");
-      $("mapping").innerHTML =
-        fields
-          .map(
-            (
-              name,
-              i,
-            ) => `<label class="choice">${name}<select class="mapping"><option value="">Choose column</option>
-       ${headers.map((h, k) => `<option value="${k}" ${h.trim().toLowerCase() === columns[i] ? "selected" : ""}>${esc(h)}</option>`).join("")}</select></label>`,
-          )
-          .join("") + btn("analyze", "Find matches", "primary wide");
-    } catch (e) {
-      notice(e.message);
-    }
-  };
-}
-async function analyze() {
-  const ids = Array.from(document.querySelectorAll(".mapping"), (el) =>
-    el.value === "" ? -1 : +el.value,
-  );
-  if (ids.includes(-1) || new Set(ids).size !== 6)
-    throw Error("Choose six distinct columns.");
-  const data = await (
-    await api("imports", {
-      method: "POST",
-      body: file,
-      headers: {
-        "X-Columns": JSON.stringify(ids),
-        "Idempotency-Key": key(),
-        "X-Filename": encodeURIComponent(file.name),
-      },
-    })
-  ).json();
-  file = null;
-  await openJob(data.id);
-}
 function exportView() {
   const n = Object.keys(state.values).length;
   const pending = run.result.pairs.filter((p) =>
@@ -511,8 +446,9 @@ function exportView() {
   <div class="choice">Rows combined into others<b>${run.data.rows.length - n}</b></div>
   <div class="choice">Unresolved pairs<b>${pending}</b></div>
   <div class="choice"><b>Output records</b><b>${n}</b></div>
-  <p>${run.id ? "Includes cleaned CSV, pending pairs, source mapping and audit history. Formula-like values are prefixed with an apostrophe." : "The sample export includes the cleaned CSV with your decisions applied."}</p>
-  ${btn("download", icon("Download") + (run.id ? "Download ZIP" : "Download CSV"), "primary wide")}`,
+  <p>${run.id ? "Includes cleaned CSV, pending pairs, source mapping and audit history. Formula-like values are prefixed with an apostrophe." : run.browser ? "Formula-like cells are prefixed with an apostrophe. Treat unfamiliar spreadsheets as untrusted." : "The sample export includes the cleaned CSV with your decisions applied."}</p>
+  ${btn("download", icon("Download") + (run.id ? "Download ZIP" : "Download CSV"), "primary wide")}
+  ${run.browser ? btn("extra:mapping", "Download source mapping", "wide") + btn("extra:pending", "Download pending pairs", "wide") + btn("checkpoint", "Save review checkpoint", "wide") : ""}`,
   );
 }
 async function download() {
@@ -522,43 +458,61 @@ async function download() {
           method: "POST",
         })
       ).blob()
-    : new Blob(
-        [
-          "\ufeff" +
-            [run.data.headers, ...Object.values(state.values)]
-              .map((row) =>
-                row.map((v) => '"' + v.replaceAll('"', '""') + '"').join(","),
-              )
-              .join("\r\n") +
-            "\r\n",
-        ],
-        { type: "text/csv" },
-      );
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(blob);
-  link.download = run.id ? "recordmatch.zip" : "cleaned.csv";
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+    : clientFile([run.data.headers, ...Object.values(state.values)]);
+  saveBlob(blob, run.id ? "recordmatch.zip" : "cleaned.csv");
   $("modal").close();
 }
 async function handle(cmd) {
   const [kind, v] = cmd.split(":");
+  if (
+    run.browser &&
+    ["sample", "import", "clear"].includes(kind) &&
+    !window.confirm(
+      "Clear the open file and its decisions? Save a checkpoint first if you want to resume.",
+    )
+  )
+    return;
   switch (kind) {
+    case "checkpoint":
+      await saveCheckpoint();
+      break;
+    case "history":
+      reviewFiles();
+      break;
+    case "extra":
+      extraExport(v);
+      break;
+    case "clear":
+      sample();
+      break;
+    case "metrics":
+      benchmarks();
+      break;
+    case "explain":
+      explainPair();
+      break;
+    case "diff":
+      differencesOnly = !differencesOnly;
+      panel();
+      break;
     case "pair":
       active = v;
       renderQueue();
       break;
     case "next":
     case "prev":
+    case "prevpage":
     case "nextpage": {
       const i = shown.indexOf(current);
       active = id(
         shown[
-          kind === "prev"
-            ? i - 1
-            : kind === "nextpage"
-              ? 80 * (Math.floor(i / 80) + 1)
-              : i + 1
+          kind === "prevpage"
+            ? 80 * (Math.floor(i / 80) - 1)
+            : kind === "prev"
+              ? i - 1
+              : kind === "nextpage"
+                ? 80 * (Math.floor(i / 80) + 1)
+                : i + 1
         ] || shown[0],
       );
       renderQueue();
@@ -577,8 +531,8 @@ async function handle(cmd) {
         `<p>Review each suggestion, keep distinct people separate or preview a merge. Use Later to revisit a pair. Undo reverses your last decision.</p>
     <h3>Why scores can be wrong</h3><p>The logistic regression model compares names and address fields. Shared addresses can inflate a score. The percentage is a model output, not a verified probability of identity.</p>
     <h3>Try the household example</h3><p>Mina Tan and Tan Mina represent one person. Mei Tan lives at the same address. Merge only the first two and keep Mei separate.</p>
-    <p>${run.result.compared.toLocaleString()} candidate comparisons · ${esc(run.result.model)} · 0.50 threshold</p>
-    ${btn("sample:1", "Open household example", "primary wide")}`,
+    <p>${run.result.compared.toLocaleString()} candidate comparisons · ${esc(run.result.model)}${run.data.column_ids.length ? " · 0.50 threshold" : " · No model used"}</p>
+    ${btn("sample:1", "Open household example", "primary wide")}<p>Keyboard shortcuts outside dialogs</p><small>← / → previous or next · D differences · L later · M merge preview · / search</small>`,
       );
       break;
     case "search":
@@ -667,3 +621,38 @@ document.addEventListener("input", (e) => {
 const last = LOCAL && sessionStorage.getItem("rm-local");
 sample(+sessionStorage.getItem("rm-sample") || 0);
 if (last) openJob(last).catch((e) => notice(e.message));
+
+window.addEventListener("beforeunload", (e) => {
+  if (run.browser && run.events.length) {
+    e.preventDefault();
+    e.returnValue = true;
+  }
+});
+
+document.addEventListener("keydown", (event) => {
+  if (
+    locked ||
+    $("modal").open ||
+    event.repeat ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.altKey ||
+    event.target.matches("input,select,textarea")
+  )
+    return;
+  const action = {
+    arrowleft: "prev",
+    arrowright: "next",
+    d: "diff",
+    l: "defer",
+    m: "preview",
+    "/": "search",
+  }[event.key.toLowerCase()];
+  if (action) {
+    const target = document.querySelector('button[data-cmd="' + action + '"]');
+    if (target && !target.disabled) {
+      event.preventDefault();
+      target.click();
+    }
+  }
+});
