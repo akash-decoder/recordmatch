@@ -1,0 +1,270 @@
+{
+  "original_febrl2": {
+    "training": {
+      "rows": 1000,
+      "candidates": 2508,
+      "positives": 494
+    },
+    "evaluation_rows": 5000,
+    "all_pairs": 12497500,
+    "true_pairs": 1934,
+    "candidates": 68219,
+    "missed_before_scoring": 68,
+    "comparison_reduction": 0.99454139,
+    "surname_only_block": {
+      "flagged": 49781,
+      "correct": 1081,
+      "false_alerts": 48700,
+      "missed": 853,
+      "precision": 0.021715,
+      "recall": 0.558945,
+      "f1": 0.041806
+    },
+    "exact_full_name_postcode": {
+      "flagged": 563,
+      "correct": 563,
+      "false_alerts": 0,
+      "missed": 1371,
+      "precision": 1.0,
+      "recall": 0.291107,
+      "f1": 0.450941
+    },
+    "three_agreements": {
+      "flagged": 1683,
+      "correct": 1674,
+      "false_alerts": 9,
+      "missed": 260,
+      "precision": 0.994652,
+      "recall": 0.865564,
+      "f1": 0.925629
+    },
+    "model_0.5": {
+      "flagged": 1877,
+      "correct": 1803,
+      "false_alerts": 74,
+      "missed": 131,
+      "precision": 0.960575,
+      "recall": 0.932265,
+      "f1": 0.946208
+    },
+    "model_0.9": {
+      "flagged": 1663,
+      "correct": 1659,
+      "false_alerts": 4,
+      "missed": 275,
+      "precision": 0.997595,
+      "recall": 0.857808,
+      "f1": 0.922435
+    },
+    "model_0.99": {
+      "flagged": 1365,
+      "correct": 1364,
+      "false_alerts": 1,
+      "missed": 570,
+      "precision": 0.999267,
+      "recall": 0.705274,
+      "f1": 0.826917
+    }
+  },
+  "revised_febrl2": {
+    "training": {
+      "rows": 1000,
+      "candidates": 2550,
+      "positives": 499
+    },
+    "evaluation_rows": 5000,
+    "all_pairs": 12497500,
+    "true_pairs": 1934,
+    "candidates": 69319,
+    "missed_before_scoring": 23,
+    "comparison_reduction": 0.99445337,
+    "surname_only_block": {
+      "flagged": 49781,
+      "correct": 1081,
+      "false_alerts": 48700,
+      "missed": 853,
+      "precision": 0.021715,
+      "recall": 0.558945,
+      "f1": 0.041806
+    },
+    "exact_full_name_postcode": {
+      "flagged": 563,
+      "correct": 563,
+      "false_alerts": 0,
+      "missed": 1371,
+      "precision": 1.0,
+      "recall": 0.291107,
+      "f1": 0.450941
+    },
+    "three_agreements": {
+      "flagged": 1683,
+      "correct": 1674,
+      "false_alerts": 9,
+      "missed": 260,
+      "precision": 0.994652,
+      "recall": 0.865564,
+      "f1": 0.925629
+    },
+    "model_0.5": {
+      "flagged": 1946,
+      "correct": 1851,
+      "false_alerts": 95,
+      "missed": 83,
+      "precision": 0.951182,
+      "recall": 0.957084,
+      "f1": 0.954124
+    },
+    "model_0.9": {
+      "flagged": 1697,
+      "correct": 1694,
+      "false_alerts": 3,
+      "missed": 240,
+      "precision": 0.998232,
+      "recall": 0.875905,
+      "f1": 0.933076
+    },
+    "model_0.99": {
+      "flagged": 1347,
+      "correct": 1347,
+      "false_alerts": 0,
+      "missed": 587,
+      "precision": 1.0,
+      "recall": 0.696484,
+      "f1": 0.821091
+    }
+  },
+  "original_febrl3": {
+    "training": {
+      "rows": 1000,
+      "candidates": 2508,
+      "positives": 494
+    },
+    "evaluation_rows": 5000,
+    "all_pairs": 12497500,
+    "true_pairs": 6538,
+    "candidates": 54760,
+    "missed_before_scoring": 298,
+    "comparison_reduction": 0.99561832,
+    "surname_only_block": {
+      "flagged": 37255,
+      "correct": 3592,
+      "false_alerts": 33663,
+      "missed": 2946,
+      "precision": 0.096417,
+      "recall": 0.549403,
+      "f1": 0.164044
+    },
+    "exact_full_name_postcode": {
+      "flagged": 1694,
+      "correct": 1694,
+      "false_alerts": 0,
+      "missed": 4844,
+      "precision": 1.0,
+      "recall": 0.259101,
+      "f1": 0.411565
+    },
+    "three_agreements": {
+      "flagged": 5524,
+      "correct": 5523,
+      "false_alerts": 1,
+      "missed": 1015,
+      "precision": 0.999819,
+      "recall": 0.844754,
+      "f1": 0.915769
+    },
+    "model_0.5": {
+      "flagged": 6018,
+      "correct": 5968,
+      "false_alerts": 50,
+      "missed": 570,
+      "precision": 0.991692,
+      "recall": 0.912817,
+      "f1": 0.950621
+    },
+    "model_0.9": {
+      "flagged": 5352,
+      "correct": 5350,
+      "false_alerts": 2,
+      "missed": 1188,
+      "precision": 0.999626,
+      "recall": 0.818293,
+      "f1": 0.899916
+    },
+    "model_0.99": {
+      "flagged": 4243,
+      "correct": 4243,
+      "false_alerts": 0,
+      "missed": 2295,
+      "precision": 1.0,
+      "recall": 0.648975,
+      "f1": 0.787125
+    }
+  },
+  "revised_febrl3": {
+    "training": {
+      "rows": 1000,
+      "candidates": 2550,
+      "positives": 499
+    },
+    "evaluation_rows": 5000,
+    "all_pairs": 12497500,
+    "true_pairs": 6538,
+    "candidates": 56196,
+    "missed_before_scoring": 98,
+    "comparison_reduction": 0.99550342,
+    "surname_only_block": {
+      "flagged": 37255,
+      "correct": 3592,
+      "false_alerts": 33663,
+      "missed": 2946,
+      "precision": 0.096417,
+      "recall": 0.549403,
+      "f1": 0.164044
+    },
+    "exact_full_name_postcode": {
+      "flagged": 1694,
+      "correct": 1694,
+      "false_alerts": 0,
+      "missed": 4844,
+      "precision": 1.0,
+      "recall": 0.259101,
+      "f1": 0.411565
+    },
+    "three_agreements": {
+      "flagged": 5524,
+      "correct": 5523,
+      "false_alerts": 1,
+      "missed": 1015,
+      "precision": 0.999819,
+      "recall": 0.844754,
+      "f1": 0.915769
+    },
+    "model_0.5": {
+      "flagged": 6168,
+      "correct": 6121,
+      "false_alerts": 47,
+      "missed": 417,
+      "precision": 0.99238,
+      "recall": 0.936219,
+      "f1": 0.963482
+    },
+    "model_0.9": {
+      "flagged": 5464,
+      "correct": 5464,
+      "false_alerts": 0,
+      "missed": 1074,
+      "precision": 1.0,
+      "recall": 0.83573,
+      "f1": 0.910515
+    },
+    "model_0.99": {
+      "flagged": 4228,
+      "correct": 4228,
+      "false_alerts": 0,
+      "missed": 2310,
+      "precision": 1.0,
+      "recall": 0.646681,
+      "f1": 0.785436
+    }
+  }
+}

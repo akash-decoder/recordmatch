@@ -1,0 +1,17 @@
+.venv/
+data/
+uploads/
+exports/
+.env
+.env.*
+!.env.example
+*.sqlite*
+__pycache__/
+*.pyc
+*.pkl
+*.joblib
+*.log
+node_modules/
+dist/
+.cache/
+.ruff_cache/

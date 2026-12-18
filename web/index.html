@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>RecordMatch · Duplicate review</title>
+    <meta
+      name="description"
+      content="Compare duplicate suggestions field by field, protect distinct contacts and export reviewed records."
+    />
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="config.js" defer></script>
+    <script src="icons.js" defer></script>
+    <script src="samples.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header><nav id="nav"></nav></header>
+    <main>
+      <div id="intro"></div>
+      <div class="work">
+        <aside>
+          <div id="filters"></div>
+          <div id="list"></div>
+        </aside>
+        <section id="panel" aria-label="Compare records"></section>
+      </div>
+      <footer id="foot"></footer>
+    </main>
+    <dialog id="modal" aria-labelledby="modal-title"></dialog>
+    <div id="message" role="status" aria-live="polite"></div>
+    <noscript>Enable JavaScript to review these sample records.</noscript>
+  </body>
+</html>

@@ -1,0 +1,63 @@
+{
+  "version": "febrl1-lr-1",
+  "preprocessing": 1,
+  "classes": [
+    0,
+    1
+  ],
+  "fields": [
+    "given_name",
+    "surname",
+    "street_number",
+    "address_1",
+    "suburb",
+    "postcode"
+  ],
+  "features": [
+    "given_name_same",
+    "given_name_missing",
+    "given_name_dice",
+    "surname_same",
+    "surname_missing",
+    "surname_dice",
+    "street_number_same",
+    "street_number_missing",
+    "address_1_same",
+    "address_1_missing",
+    "address_1_dice",
+    "suburb_same",
+    "suburb_missing",
+    "suburb_dice",
+    "postcode_same",
+    "postcode_missing",
+    "swapped",
+    "street_compact"
+  ],
+  "weights": [
+    1.5488040519867428,
+    0.11846949868999805,
+    1.870061611446917,
+    0.34181205346671306,
+    0.0460812003571772,
+    1.7196940056912755,
+    2.8748252730735726,
+    0.7041492575840876,
+    0.49760365296253606,
+    0.380206753391308,
+    2.4705629551339845,
+    1.9228669349791985,
+    0.4692562440142746,
+    3.5565219099959697,
+    2.563183657751749,
+    0.0,
+    1.8317143335493868,
+    1.3978072175288794
+  ],
+  "intercept": -9.465502112567926,
+  "training": {
+    "rows": 1000,
+    "candidates": 2550,
+    "positives": 499
+  },
+  "dataset_blob": "541783ea625cbe897213da89663ac9786ef19403"
+}
